@@ -37,6 +37,7 @@ function CompanionCanvas({ free, reduced }: { free: boolean; reduced: boolean })
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d");
     if (!ctx || typeof ResizeObserver === "undefined") return;
+    const pointer = free ? Hollow.pointer() : undefined;
     const root = canvas.closest(".app-shell")!;
     let agent: ReturnType<typeof Wander.create> | undefined;
     let layout: { width: number; left: number; top: number; dock: number; bottom: number } | undefined;
@@ -150,6 +151,7 @@ function CompanionCanvas({ free, reduced }: { free: boolean; reduced: boolean })
       geometry = [x,y].join(",");
       canvas.style.opacity = String(fading ? Math.max(0,1-(clock-returnAt)/.12) :
         moving || reduced ? 1 : Math.min(1,(clock-returned)/.18));
+      pointer?.glance(motion, x, y, angle, mirror, size, dt);
       const anchor = Hollow.draw(ctx!,size,motion);
       canvas.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) +
         "px) rotate(" + angle + "rad) scaleX(" + mirror + ") translate(-50%,-" + anchor + "px)";
@@ -175,6 +177,7 @@ function CompanionCanvas({ free, reduced }: { free: boolean; reduced: boolean })
     sync();
     return () => {
       cancelAnimationFrame(frame);
+      pointer?.dispose();
       observer.disconnect();
       resize.disconnect();
       document.removeEventListener("input",writing);
