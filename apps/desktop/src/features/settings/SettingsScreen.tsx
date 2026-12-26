@@ -1,3 +1,4 @@
+import { HollowSettings } from "../hollow/HollowSettings";
 import { ScrollSurface, Button, Input, Textarea, SwitchControl, Disclosure, NumberControl } from "../../components/Controls";
 import type { GenerationSettings, ProfileId } from "@void-mind/mind-core";
 import { activeSettings, useMindStore } from "../../stores/mind-store";
@@ -37,6 +38,7 @@ export function SettingsScreen() {
       </header>
       <div className="settings-column">
         <UpdatePanel />
+        <HollowSettings />
         <section className="settings-section">
           <div className="section-title">
             <h2>Response profile</h2>

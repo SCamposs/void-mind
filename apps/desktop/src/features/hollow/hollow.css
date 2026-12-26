@@ -1,0 +1,24 @@
+.hollow-companion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  z-index: 5;
+  user-select: none;
+}
+.app-shell:has(.hollow-companion) .composer-wrap { padding-top: 52px; }
+.app-shell:has(.hollow-companion) .home-hero > p { margin-bottom: 52px; }
+.app-shell:has(.hollow-companion) .composer textarea { padding-top: 14px; }
+
+/* Reserve walking space outside the scroll viewport, so messages never pass under the feet. */
+.app-shell:has(.hollow-free) .conversation-main > :is(.void-scroll-area,.conversation-empty) {
+  margin: 52px 54px 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+}
+.app-shell:has(.hollow-free) .home-hero { padding-top: 52px; }
+.app-shell:has(.hollow-free) .home-hero > :is(h1,p,.quiet-label) {
+  margin-inline: 54px;
+}
