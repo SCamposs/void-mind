@@ -3,6 +3,8 @@
   top: 0;
   left: 0;
   pointer-events: none;
+  /* Rotation and facing share the foot or seat anchor. */
+  transform-origin: 0 0;
   image-rendering: pixelated;
   z-index: 5;
   user-select: none;
