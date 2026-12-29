@@ -2,12 +2,11 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Button, CheckControl, ScrollSurface } from "../../components/Controls";
 import { BookOpen, Brain, MessageSquarePlus, PanelLeft, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { resolveProviderPreference } from "@void-mind/mind-core";
 import { CodexProvider, LlamaServerProvider, OpenAIProvider, type MindProvider } from "@void-mind/providers";
 import { connectionsBridge } from "../../lib/connections-bridge";
 import { codexBridge } from "../../lib/codex-bridge";
 import { conversationContext } from "../../lib/conversation-context";
-import { availableProviderIds } from "../../lib/provider-availability";
+import { resolveIntelligence } from "../../lib/provider-availability";
 import { useMindStore, activeSettings, selectedConversation } from "../../stores/mind-store";
 import { useMediaQuery } from "../../lib/use-media-query";
 import { Composer } from "./Composer";
@@ -29,23 +28,10 @@ export function ConversationScreen() {
   const contextToggle = useRef<HTMLButtonElement>(null);
   const controller = useRef<AbortController | null>(null);
   const provider = useRef<MindProvider | null>(null);
-  const activeAssistantId = useRef<string | null>(null);
   const conversation = selectedConversation(state);
   const workspace = state.workspaces.find((item) => item.id === conversation?.workspaceId);
-  const resolution = resolveProviderPreference({
-    conversation,
-    workspace,
-    global: state.defaultPreference,
-    availableProviderIds: availableProviderIds(state),
-    availableModelIds: state.models.map((model) => model.id)
-  });
-  const selectedModel = state.models.find(
-    (model) =>
-      model.id === (resolution.preference.modelId ?? state.selectedModelId) &&
-      model.providerId === resolution.preference.providerId
-  ) ?? state.models.find(
-    (model) => model.providerId === resolution.preference.providerId && model.isDefault
-  );
+  const resolution = resolveIntelligence(state, workspace, conversation);
+  const selectedModel = resolution.model;
   const generating = state.generationState === "connecting" || state.generationState === "generating";
 
   useEffect(() => {
@@ -61,7 +47,12 @@ export function ConversationScreen() {
     return () => cancelAnimationFrame(frame);
   }, [conversation?.id, conversation?.messages]);
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => {
+    if (!controller.current) return;
+    controller.current.abort();
+    controller.current = null;
+    useMindStore.getState().setGeneration("stopped");
+  }, []);
 
   useEffect(() => {
     setHistoryOpen(false);
@@ -85,22 +76,11 @@ export function ConversationScreen() {
     const current = snapshot.conversations.find(
       (item) => item.id === snapshot.selectedConversationId
     );
-    if (!current) return;
+    if (!current || controller.current) return;
     const currentWorkspace = snapshot.workspaces.find((item) => item.id === current.workspaceId);
-    const providerResolution = resolveProviderPreference({
-      conversation: current,
-      workspace: currentWorkspace,
-      global: snapshot.defaultPreference,
-      availableProviderIds: availableProviderIds(snapshot),
-      availableModelIds: snapshot.models.map((item) => item.id)
-    });
-    const model = snapshot.models.find((item) =>
-      item.id === (providerResolution.preference.modelId ?? snapshot.selectedModelId) &&
-      item.providerId === providerResolution.preference.providerId
-    ) ?? snapshot.models.find((item) =>
-      item.providerId === providerResolution.preference.providerId && item.isDefault
-    );
-    if (!providerResolution.available || !providerResolution.modelAvailable || !model) {
+    const providerResolution = resolveIntelligence(snapshot, currentWorkspace, current);
+    const model = providerResolution.model;
+    if (!model) {
       snapshot.setGeneration("error", "The selected provider or model is unavailable. VOID Mind did not switch providers automatically.");
       return;
     }
@@ -114,7 +94,6 @@ export function ConversationScreen() {
     }
 
     const assistantId = snapshot.appendMessage("assistant", "", "streaming");
-    activeAssistantId.current = assistantId;
     const abort = new AbortController();
     controller.current = abort;
     const activeProvider: MindProvider = model.providerId === "openai-codex"
@@ -144,6 +123,7 @@ export function ConversationScreen() {
         },
         abort.signal
       )) {
+        abort.signal.throwIfAborted();
         if (event.type === "binding") {
           useMindStore.getState().setConversationBinding(current.id, {
             providerId: model.providerId,
@@ -156,27 +136,15 @@ export function ConversationScreen() {
           useMindStore.getState().updateMessage(assistantId, content, "streaming");
         }
         if (event.type === "error") throw new Error(event.message);
-        if (event.type === "done") {
-          useMindStore.getState().updateMessage(
-            assistantId,
-            content || "The provider returned an empty response.",
-            "complete"
-          );
-          useMindStore.getState().setGeneration("idle");
-        }
+        if (event.type === "done") break;
       }
-      if (useMindStore.getState().generationState === "generating") {
-        useMindStore.getState().updateMessage(
-          assistantId,
-          content || "The provider returned an empty response.",
-          "complete"
-        );
-        useMindStore.getState().setGeneration("idle");
-      }
+      abort.signal.throwIfAborted();
+      snapshot.updateMessage(assistantId, content || "The provider returned an empty response.", "complete");
+      snapshot.setGeneration("idle");
     } catch (error) {
       if (abort.signal.aborted) {
         useMindStore.getState().updateMessage(assistantId, content, "stopped");
-        useMindStore.getState().setGeneration("stopped");
+        if (controller.current === abort) snapshot.setGeneration("stopped");
       } else {
         const message = error instanceof Error ? error.message
           : typeof error === "string" && error.trim() ? error : "Generation failed.";
@@ -190,7 +158,6 @@ export function ConversationScreen() {
     } finally {
       controller.current = null;
       provider.current = null;
-      activeAssistantId.current = null;
     }
   }, []);
 
@@ -210,15 +177,15 @@ export function ConversationScreen() {
     provider.current?.cancel();
   };
 
-  const regenerate = () => {
-    state.prepareRegeneration();
+  const regenerate = useCallback(() => {
+    useMindStore.getState().prepareRegeneration();
     void runGeneration();
-  };
+  }, [runGeneration]);
 
-  const edit = (messageId: string, content: string) => {
-    state.editUserMessage(messageId, content);
+  const edit = useCallback((messageId: string, content: string) => {
+    useMindStore.getState().editUserMessage(messageId, content);
     void runGeneration();
-  };
+  }, [runGeneration]);
 
   const historyContent = (
       <div
@@ -249,6 +216,11 @@ export function ConversationScreen() {
             <h1>{conversation?.title ?? "Conversations"}</h1>
             <p>{selectedModel ? `${selectedModel.displayName} · ${resolution.source}` : "No model active"}</p>
           </div>
+          {!selectedModel && Boolean(conversation?.messages.length) && (
+            <Button className="text-button" type="button" onClick={() => state.setSection("models")}>
+              Configure intelligence
+            </Button>
+          )}
           {conversation && workspace && (
             <Button ref={contextToggle} className="context-button" type="button" onClick={() => setContextOpen(!contextOpen)} aria-expanded={contextOpen} aria-controls="conversation-context">
               <BookOpen size={15} /> Context
@@ -273,7 +245,7 @@ export function ConversationScreen() {
           </aside>
         )}
 
-        {!selectedModel ? (
+        {!selectedModel && !conversation?.messages.length ? (
           <div className="conversation-empty">
             <Brain size={28} strokeWidth={1.35} aria-hidden="true" />
             <h2>No model is active.</h2>
@@ -298,7 +270,7 @@ export function ConversationScreen() {
                 <MessageItem
                   key={message.id}
                   message={message}
-                  disabled={generating}
+                  disabled={generating || !selectedModel}
                   canRegenerate={
                     message.role === "assistant" &&
                     index === conversation.messages.length - 1 &&
@@ -320,7 +292,8 @@ export function ConversationScreen() {
 
         <Composer
           models={state.models}
-          selectedModelId={selectedModel?.id ?? null}
+          selectedModel={selectedModel}
+          draftKey={JSON.stringify([conversation?.id, conversation?.workspaceId])}
           generating={generating}
           disabled={!selectedModel}
           privacyMessage={
@@ -334,9 +307,7 @@ export function ConversationScreen() {
                 ? "ChatGPT through Codex. Selected context is sent to OpenAI."
                     : "Local model execution stays on this device."
           }
-          onModelChange={(id) => {
-            const model = state.models.find((item) => item.id === id);
-            if (!model) return;
+          onModelChange={(model) => {
             if (conversation) {
               state.setConversationOverride(conversation.id, {
                 providerId: model.providerId,

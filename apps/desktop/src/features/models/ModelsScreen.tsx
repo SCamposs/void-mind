@@ -1,3 +1,4 @@
+import { modelKey } from "../../lib/provider-availability";
 import { ScrollSurface, Button, Input, NumberControl, SegmentedControl } from "../../components/Controls";
 import { CheckCircle2, CircleAlert, FolderOpen, LoaderCircle, Play, Square } from "lucide-react";
 import { useState } from "react";
@@ -230,7 +231,7 @@ export function ModelsScreen() {
                 return (
                   <Button
                     type="button"
-                    key={model.id}
+                    key={modelKey(model)}
                     className={active ? "is-active" : ""}
                     onClick={() => state.setDefaultPreference({
                       providerId: model.providerId,

@@ -13,7 +13,14 @@ function groupLabel(conversation: Conversation, now = new Date()): string {
 }
 
 function preview(conversation: Conversation): string {
-  const content = [...conversation.messages].reverse().find((message) => message.content.trim())?.content;
+  let content = "";
+  for (let i = conversation.messages.length - 1; i >= 0; i--) {
+    const candidate = conversation.messages[i].content;
+    if (candidate.trim()) {
+      content = candidate;
+      break;
+    }
+  }
   if (!content) return "Empty conversation";
   return content.replace(/```[\s\S]*?```/g, "[Code]")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -46,7 +53,9 @@ export function ConversationList() {
     const result = new Map<string, Conversation[]>();
     for (const conversation of filtered) {
       const label = groupLabel(conversation);
-      result.set(label, [...(result.get(label) ?? []), conversation]);
+      const group = result.get(label);
+      if (group) group.push(conversation);
+      else result.set(label, [conversation]);
     }
     return [...result];
   }, [filtered]);
@@ -119,6 +128,7 @@ export function ConversationList() {
                 <>
                   <Button
                     className="conversation-select"
+                    aria-current={conversation.id === selectedId ? "true" : undefined}
                     type="button"
                     onClick={() => select(conversation.id)}
                   >

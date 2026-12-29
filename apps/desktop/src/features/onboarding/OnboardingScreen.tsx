@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { useChatGPTLogin } from "../../lib/use-chatgpt-login";
 import { useMindStore } from "../../stores/mind-store";
 import { VoidMark } from "../../components/VoidMark";
+import { WindowControls } from "../../components/WindowControls";
 
 export function OnboardingScreen() {
   const state = useMindStore();
@@ -11,6 +12,9 @@ export function OnboardingScreen() {
 
   return (
     <div className="onboarding-screen">
+      <div className="onboarding-titlebar" data-tauri-drag-region="">
+        <WindowControls />
+      </div>
       <div className="onboarding-mark"><VoidMark /></div>
       <span className="quiet-label">VOID MIND</span>
       <h1>Your space to think with intelligence.</h1>

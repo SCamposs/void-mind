@@ -85,7 +85,7 @@ function conversations(value: unknown): Conversation[] {
           typeof message.id === "string" &&
           (message.role === "user" || message.role === "assistant") &&
           typeof message.content === "string"
-      ),
+      ).map((message) => message.status === "streaming" ? { ...message, status: "stopped" as const } : message),
       archivedBranches: Array.isArray(item.archivedBranches)
         ? (item.archivedBranches as Conversation["archivedBranches"])
         : [],

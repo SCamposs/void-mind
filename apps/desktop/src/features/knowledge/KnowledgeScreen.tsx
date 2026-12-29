@@ -93,7 +93,14 @@ export function KnowledgeScreen() {
           </article>
         ))}
         {workspace && !items.length && <p className="section-empty">No sources imported into this workspace.</p>}
-        {!workspace && <p className="section-empty">Choose or create a workspace before importing knowledge.</p>}
+        {!workspace && <div className="section-empty">
+          <p>Choose or create a workspace before importing knowledge.</p>
+          {!state.workspaces.length && (
+            <Button type="button" className="text-button" onClick={() => state.createWorkspace("Untitled workspace")}>
+              <Plus size={14} /> New workspace
+            </Button>
+          )}
+        </div>}
       </div>
     </ScrollSurface>
   );

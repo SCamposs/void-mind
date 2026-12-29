@@ -45,6 +45,9 @@ export type CodexLoginState = {
 };
 
 type MindActions = {
+  homePrompt: string;
+  setHomePrompt(prompt: string): void;
+  startHomeConversation(content: string): void;
   draftConversation: Conversation | null;
   section: AppSection;
   navigationOpen: boolean;
@@ -98,7 +101,15 @@ type MindActions = {
 
 export type MindStore = MindState & MindActions;
 
-const storage = typeof window === "undefined" ? null : window.localStorage;
+function browserStorage() {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const storage = browserStorage();
 const initial = storage ? loadMindState(storage) : structuredClone(DEFAULT_MIND_STATE);
 
 export function selectedConversation(state: MindStore): Conversation | undefined {
@@ -120,8 +131,30 @@ function replaceSelected(state: MindStore, conversation: Conversation): Partial<
   };
 }
 
+// Identify token-only writes by the array produced by updateMessage. Other edits
+// (including deleting a conversation mid-stream) must always be durable immediately.
+let streamingBatch: Conversation[] | undefined;
+
 export const useMindStore = create<MindStore>()((set) => ({
   ...initial,
+  homePrompt: "",
+  setHomePrompt: (homePrompt) => set({ homePrompt }),
+  startHomeConversation: (content) => set((state) => {
+    // Home shows the workspace/global preference. An existing draft may explicitly
+    // target another provider or include sources that were never selected here.
+    const conversation = appendMessage({
+      ...createConversation(),
+      workspaceId: state.selectedWorkspaceId ?? undefined
+    }, "user", content);
+    return {
+      homePrompt: "",
+      conversations: [conversation, ...state.conversations],
+      selectedConversationId: conversation.id,
+      queuedGenerationId: conversation.id,
+      section: "conversations",
+      navigationOpen: false
+    };
+  }),
   draftConversation: null,
   section: "home",
   navigationOpen: false,
@@ -136,7 +169,7 @@ export const useMindStore = create<MindStore>()((set) => ({
   setConnections: (connections) => set({ connections }),
   setChatGPTLogin: (chatgptLogin) => set({ chatgptLogin }),
   queuedGenerationId: null,
-  storageHealthy: true,
+  storageHealthy: Boolean(storage),
   setSection: (section) => set({ section, navigationOpen: false }),
   setNavigationOpen: (navigationOpen) => set({ navigationOpen }),
   createConversation: (workspaceId) => {
@@ -214,9 +247,10 @@ export const useMindStore = create<MindStore>()((set) => ({
       const conversation = state.conversations.find((item) =>
         item.messages.some((message) => message.id === id)
       );
-      return conversation
-        ? replaceSelected(state, updateMessage(conversation, id, { content, status }))
-        : {};
+      if (!conversation) return state;
+      const next = replaceSelected(state, updateMessage(conversation, id, { content, status }));
+      if (status === "streaming") streamingBatch = next.conversations;
+      return next;
     }),
   editUserMessage: (id, content) =>
     set((state) => {
@@ -325,11 +359,10 @@ export const useMindStore = create<MindStore>()((set) => ({
     set((state) => ({ preferences: { ...state.preferences, ...update } }))
 }));
 
-useMindStore.subscribe((state) => {
-  if (!storage) return;
-  const persisted: MindState = {
+function persistedState(state: MindStore): MindState {
+  return {
     conversations: state.conversations,
-    selectedConversationId: state.conversations.some((item) => item.id === state.selectedConversationId) ? state.selectedConversationId : null,
+    selectedConversationId: state.selectedConversationId,
     workspaces: state.workspaces,
     selectedWorkspaceId: state.selectedWorkspaceId,
     knowledge: state.knowledge,
@@ -343,11 +376,44 @@ useMindStore.subscribe((state) => {
     runtime: state.runtime,
     preferences: state.preferences
   };
-  const healthy = saveMindState(storage, persisted);
+}
+
+function persist(state: MindStore) {
+  if (!storage) return;
+  const healthy = saveMindState(storage, persistedState(state));
   if (healthy !== state.storageHealthy) {
     useMindStore.setState({ storageHealthy: healthy });
   }
+}
+
+let checkpoint: ReturnType<typeof setTimeout> | undefined;
+function flushCheckpoint() {
+  if (checkpoint === undefined) return;
+  clearTimeout(checkpoint);
+  checkpoint = undefined;
+  persist(useMindStore.getState());
+}
+
+const persistedFields = Object.keys(persistedState(useMindStore.getState())) as (keyof MindState)[];
+
+useMindStore.subscribe((state, previous) => {
+  if (!storage) return;
+  if (!persistedFields.some((key) => state[key] !== previous[key])) {
+    if (state.generationState !== "generating") flushCheckpoint();
+    return;
+  }
+  const tokenOnly = state.conversations === streamingBatch;
+  streamingBatch = undefined;
+  if (tokenOnly) {
+    checkpoint ??= setTimeout(flushCheckpoint, 250);
+    return;
+  }
+  clearTimeout(checkpoint);
+  checkpoint = undefined;
+  persist(state);
 });
+
+if (typeof window !== "undefined") window.addEventListener("pagehide", flushCheckpoint);
 
 export function activeSettings(state: MindStore): GenerationSettings {
   return resolveProfile(

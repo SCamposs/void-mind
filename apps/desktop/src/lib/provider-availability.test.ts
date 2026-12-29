@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ModelDescriptor } from "@void-mind/mind-core";
-import { availableProviderIds } from "./provider-availability";
+import { availableProviderIds, modelKey, resolveIntelligence } from "./provider-availability";
 
 const model = (providerId: string): ModelDescriptor => ({
   id: `${providerId}:model`,
@@ -39,4 +39,18 @@ describe("provider availability", () => {
     expect(availableProviderIds(base)).toEqual(["void-local"]);
     expect(availableProviderIds({ ...base, providerHealth: { ok: false, state: "offline" } })).toEqual([]);
   });
+});
+
+it("does not substitute a default when the requested ID only exists at another provider", () => {
+  const remote = model("openai-codex");
+  const local = { ...model("void-local"), isDefault: true };
+  const state = {
+    models: [remote, local], selectedModelId: local.id,
+    defaultPreference: { providerId: local.providerId, modelId: remote.id },
+    codexStatus: null, codexAccount: null, providerHealth: { ok: true, state: "ready" as const }
+  };
+  expect(resolveIntelligence(state).model).toBeUndefined();
+  const sameId = { ...local, id: remote.id };
+  expect(modelKey(sameId)).not.toBe(modelKey(remote));
+  expect(resolveIntelligence({ ...state, models: [remote, sameId] }).model).toBe(sameId);
 });

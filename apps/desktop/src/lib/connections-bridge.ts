@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { normalizeOpenAIModels, type ConnectionStatus, type ConnectionStreamEvent, type OpenAIBridge, type OpenAIProviderId } from "@void-mind/providers";
+import { connectionAvailable, normalizeOpenAIModels, type ConnectionStatus, type ConnectionStreamEvent, type OpenAIBridge, type OpenAIProviderId } from "@void-mind/providers";
 import { useMindStore } from "../stores/mind-store";
 
 export const connectionsBridge: OpenAIBridge = {
@@ -10,19 +10,32 @@ export const connectionsBridge: OpenAIBridge = {
   cancel: (requestId) => invoke("connection_cancel", { requestId }),
   subscribe: (listener) => listen<ConnectionStreamEvent>("void-mind://connection-stream", ({ payload }) => listener(payload))
 };
+let refreshVersion = 0;
+
 export async function refreshConnections(): Promise<ConnectionStatus> {
+  const version = ++refreshVersion;
   const status = await connectionsBridge.status();
+  if (version !== refreshVersion) return status;
+
   useMindStore.getState().setConnections(status);
-  const results = await Promise.allSettled((["openai-chatgpt", "openai-api"] as const).map(async (provider) => {
-    const enabled = provider === "openai-api" ? status.apiConnected : status.accounts.some((a) => a.id === status.activeAccountId && a.connected && a.planAuthorized);
-    // Drop the prior account's catalog before discovering its replacement.
+  const providers = ["openai-chatgpt", "openai-api"] as const;
+  const results = await Promise.allSettled(providers.map(async (provider) => {
+    // Clear the previous account before discovery, even when the new account is offline.
     useMindStore.getState().setProviderModels(provider, []);
-    const models = enabled ? normalizeOpenAIModels(await connectionsBridge.models(provider), provider) : [];
-    const current = useMindStore.getState(); current.setProviderModels(provider, models);
-    if (models.length && current.defaultPreference.providerId === provider && !current.defaultPreference.modelId) current.setDefaultPreference({ providerId: provider, modelId: models[0].id });
+    if (!connectionAvailable(status, provider)) return;
+    const catalog = await connectionsBridge.models(provider);
+    if (version !== refreshVersion) return;
+    const models = normalizeOpenAIModels(catalog, provider);
+    const current = useMindStore.getState();
+    current.setProviderModels(provider, models);
+    if (models.length && current.defaultPreference.providerId === provider && !current.defaultPreference.modelId) {
+      current.setDefaultPreference({ ...current.defaultPreference, modelId: models[0].id });
+    }
   }));
-  const failed = results.find((result) => result.status === "rejected");
-  if (failed?.status === "rejected") throw failed.reason;
+  if (version === refreshVersion) {
+    const failed = results.find((result) => result.status === "rejected");
+    if (failed?.status === "rejected") throw failed.reason;
+  }
   return status;
 }
 export const beginChatGPTLogin = (accountId?: string) => invoke<string>("connection_login", { accountId: accountId ?? null });

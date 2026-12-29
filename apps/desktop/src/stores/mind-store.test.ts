@@ -5,8 +5,8 @@ import {
   type KnowledgeItem,
   type ModelDescriptor
 } from "@void-mind/mind-core";
-import { DEFAULT_MIND_STATE } from "@void-mind/persistence";
-import { beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_MIND_STATE, loadMindState } from "@void-mind/persistence";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { globalModel, useMindStore } from "./mind-store";
 
 describe("mind store streaming updates", () => {
@@ -25,6 +25,36 @@ describe("mind store streaming updates", () => {
       queuedGenerationId: null,
       storageHealthy: true
     });
+  });
+
+  it("skips navigation writes, checkpoints bursts and saves final output immediately", () => {
+    vi.useFakeTimers();
+    const writes = vi.spyOn(Storage.prototype, "setItem");
+    try {
+      const store = useMindStore.getState();
+      store.setNavigationOpen(true);
+      store.setSection("models");
+      expect(writes).not.toHaveBeenCalled();
+      store.createConversation();
+      store.appendMessage("user", "test");
+      const id = store.appendMessage("assistant", "", "streaming");
+      store.setGeneration("generating");
+      writes.mockClear();
+      for (let i = 1; i <= 50; i++) store.updateMessage(id, String(i), "streaming");
+      expect(writes).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(250);
+      expect(writes).toHaveBeenCalledTimes(1);
+      const restored = () => loadMindState(localStorage).conversations[0].messages.at(-1);
+      expect(restored()).toMatchObject({ content: "50", status: "stopped" });
+      store.updateMessage(id, "more", "streaming");
+      store.updateMessage(id, "done", "complete");
+      vi.runAllTimers();
+      expect(writes).toHaveBeenCalledTimes(2);
+      expect(restored()).toMatchObject({ content: "done", status: "complete" });
+    } finally {
+      writes.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it("updates the conversation that owns a streaming message after selection changes", () => {
@@ -46,6 +76,21 @@ describe("mind store streaming updates", () => {
       status: "complete"
     });
     expect(state.conversations.find((item) => item.id === second.id)?.messages).toEqual([]);
+  });
+
+  it("starts Home prompts without inheriting another draft's provider or sources", () => {
+    const state = useMindStore.getState();
+    const id = state.createConversation();
+    state.setConversationOverride(id, { providerId: "openai-api" });
+    state.toggleConversationKnowledge(id, "draft-only");
+    state.setHomePrompt("Separate question");
+    state.startHomeConversation("Separate question");
+    const next = useMindStore.getState();
+    expect(next.homePrompt).toBe("");
+    expect(next.draftConversation?.id).toBe(id);
+    expect(next.queuedGenerationId).toBe(next.conversations[0].id);
+    expect(next.conversations[0].providerOverride).toBeUndefined();
+    expect(next.conversations[0].contextKnowledgeIds ?? []).toEqual([]);
   });
 
   it("reuses the selected empty conversation instead of creating another empty draft", () => {

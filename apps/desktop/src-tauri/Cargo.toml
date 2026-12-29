@@ -23,5 +23,8 @@ keyring = { version = "3", features = ["apple-native", "windows-native", "sync-s
 tauri-plugin-single-instance = "2"
 tempfile = "3"
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging"] }
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

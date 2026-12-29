@@ -1,8 +1,7 @@
 import { PlanWelcome } from "../components/PlanWelcome";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { AppShell } from "../components/AppShell";
 import { BootIntro } from "../components/BootIntro";
-import { ConversationScreen } from "../features/conversations/ConversationScreen";
 import { HomeScreen } from "../features/home/HomeScreen";
 import { KnowledgeScreen } from "../features/knowledge/KnowledgeScreen";
 import { ModelsScreen } from "../features/models/ModelsScreen";
@@ -18,6 +17,9 @@ import { connectionError } from "../lib/use-chatgpt-login";
 import { needsLegacyCodex } from "../lib/legacy-codex";
 import { scheduleUpdateChecks, useUpdateStore } from "../features/updates/updateStore";
 import { UpdateDialog } from "../features/updates/UpdatePanel";
+
+const ConversationScreen = lazy(() => import("../features/conversations/ConversationScreen")
+  .then((module) => ({ default: module.ConversationScreen })));
 
 export function App() {
   const section = useMindStore((state) => state.section);
@@ -122,7 +124,11 @@ export function App() {
       <div className="app-root-surface" inert={bootVisible || !onboardingComplete}>
         <AppShell>
           {section === "home" && <HomeScreen />}
-          {section === "conversations" && <ConversationScreen />}
+          {section === "conversations" && (
+            <Suspense fallback={<p role="status">Opening conversations…</p>}>
+              <ConversationScreen />
+            </Suspense>
+          )}
           {section === "workspaces" && <WorkspacesScreen />}
           {section === "knowledge" && <KnowledgeScreen />}
           {section === "models" && <ModelsScreen />}

@@ -1,6 +1,6 @@
 import { Button, Textarea } from "../../components/Controls";
 import { Check, Copy, Edit3, RefreshCw, X } from "lucide-react";
-import { useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { MindMessage } from "@void-mind/mind-core";
 import { copyText } from "../../lib/copy-text";
 import { MarkdownMessage } from "./MarkdownMessage";
@@ -13,7 +13,7 @@ type MessageItemProps = {
   onRegenerate(): void;
 };
 
-export function MessageItem({
+export const MessageItem = memo(function MessageItem({
   message,
   canRegenerate,
   disabled,
@@ -22,12 +22,19 @@ export function MessageItem({
 }: MessageItemProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(message.content);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copyTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   const copy = async () => {
-    await copyText(message.content);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1_200);
+    window.clearTimeout(copyTimer.current);
+    try {
+      await copyText(message.content);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+    copyTimer.current = window.setTimeout(() => setCopyStatus("idle"), 2_000);
   };
 
   return (
@@ -39,7 +46,7 @@ export function MessageItem({
             className="message-edit"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!draft.trim()) return;
+              if (disabled || !draft.trim()) return;
               onEdit(message.id, draft);
               setEditing(false);
             }}
@@ -54,7 +61,7 @@ export function MessageItem({
               />
             </label>
             <div>
-              <Button className="text-button" type="submit">
+              <Button className="text-button" type="submit" disabled={disabled || !draft.trim()}>
                 <Check size={14} /> Save and continue
               </Button>
               <Button className="text-button" type="button" onClick={() => setEditing(false)}>
@@ -76,8 +83,8 @@ export function MessageItem({
             {message.status === "error" && <p className="message-status">Response interrupted.</p>}
             <div className="message-actions">
               <Button type="button" onClick={copy} aria-label="Copy message">
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-                {copied ? "Copied" : "Copy"}
+                {copyStatus === "copied" ? <Check size={14} /> : <Copy size={14} />}
+                <span role="status">{copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Copy failed" : "Copy"}</span>
               </Button>
               {message.role === "user" && (
                 <Button
@@ -102,4 +109,4 @@ export function MessageItem({
       </div>
     </article>
   );
-}
+});

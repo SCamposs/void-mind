@@ -26,7 +26,12 @@ export function QuickSwitcher() {
   const setSection = useMindStore((state) => state.setSection);
 
   useEffect(() => {
+    if (!open) setQuery("");
+  }, [open]);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.repeat || event.defaultPrevented) return;
       if (!(event.ctrlKey || event.metaKey)) {
         if (event.key === "Escape") setOpen(false);
         return;
@@ -40,6 +45,7 @@ export function QuickSwitcher() {
         createConversation(selectedWorkspaceId ?? undefined);
       } else if (event.key === ",") {
         event.preventDefault();
+        setOpen(false);
         setSection("settings");
       }
     };
@@ -50,21 +56,40 @@ export function QuickSwitcher() {
   const normalized = query.trim().toLocaleLowerCase();
   const matchingDestinations = destinations.filter((item) => item.label.toLocaleLowerCase().includes(normalized));
   const matchingConversations = useMemo(
-    () => conversations.filter((item) => item.title.toLocaleLowerCase().includes(normalized)).slice(0, 6),
-    [conversations, normalized]
+    () => open ? conversations.filter((item) => item.title.toLocaleLowerCase().includes(normalized)).slice(0, 6) : [],
+    [open, conversations, normalized]
   );
   const matchingWorkspaces = useMemo(
-    () => workspaces.filter((item) => item.name.toLocaleLowerCase().includes(normalized)).slice(0, 6),
-    [workspaces, normalized]
+    () => open ? workspaces.filter((item) => item.name.toLocaleLowerCase().includes(normalized)).slice(0, 6) : [],
+    [open, workspaces, normalized]
   );
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}><Dialog.Portal>
       <Dialog.Backdrop className="switcher-backdrop" />
-      <Dialog.Popup className="quick-switcher" initialFocus={input} aria-label="Quick switcher">
+      <Dialog.Popup className="quick-switcher" initialFocus={input} aria-label="Quick switcher"
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (!["Enter", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+          const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".switcher-results button"));
+          const searching = event.target === input.current;
+          if (searching && event.key === "Enter") {
+            event.preventDefault();
+            if (!event.repeat) buttons[0]?.click();
+            return;
+          }
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          const index = buttons.findIndex((button) => event.target === button);
+          if (!searching && index < 0) return;
+          event.preventDefault();
+          const next = event.key === "ArrowDown" ? index + 1 : searching ? buttons.length - 1 : index - 1;
+          (buttons[next] ?? input.current)?.focus();
+        }}>
         <label><Search size={16} /><Input aria-label="Search destinations, workspaces, and conversations" ref={input} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Go to…" /><Button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={15} /></Button></label>
         <div className="switcher-results">
-          <span>Navigate</span>
+          {!matchingDestinations.length && !matchingWorkspaces.length && !matchingConversations.length &&
+            <p role="status">No matches found.</p>}
+          {matchingDestinations.length > 0 && <span>Navigate</span>}
           {matchingDestinations.map((item) => <Button type="button" key={item.id} onClick={() => { setSection(item.id); setOpen(false); }}>{item.label}</Button>)}
           {matchingWorkspaces.length > 0 && <span>Workspaces</span>}
           {matchingWorkspaces.map((item) => <Button type="button" key={item.id} onClick={() => { selectWorkspace(item.id); setSection("workspaces"); setOpen(false); }}>{item.name}</Button>)}

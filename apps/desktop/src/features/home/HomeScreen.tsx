@@ -1,51 +1,33 @@
+import { ConversationRow } from "../../components/ConversationRow";
 import { ScrollSurface, Button, Textarea } from "../../components/Controls";
-import { ArrowRight, MessageSquareText, Plus, Shapes } from "lucide-react";
-import { FormEvent, useState } from "react";
-import { resolveProviderPreference } from "@void-mind/mind-core";
+import { ArrowRight, Plus, Shapes } from "lucide-react";
+import { FormEvent, useMemo } from "react";
 import { SelectControl } from "../../components/SelectControl";
-import { availableProviderIds } from "../../lib/provider-availability";
+import { resolveIntelligence } from "../../lib/provider-availability";
 import { useMindStore } from "../../stores/mind-store";
 
 export function HomeScreen() {
   const state = useMindStore();
-  const [prompt, setPrompt] = useState("");
-  const recent = [...state.conversations]
+  const { homePrompt: prompt, setHomePrompt: setPrompt } = state;
+  const recent = useMemo(() => [...state.conversations]
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .slice(0, 4);
+    .slice(0, 4), [state.conversations]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const content = prompt.trim();
     if (!content || !activeModel) return;
-    const conversationId = state.createConversation(state.selectedWorkspaceId ?? undefined);
-    state.appendMessage("user", content);
-    state.queueGeneration(conversationId);
-    setPrompt("");
+    state.startHomeConversation(content);
   };
 
-  const connected = state.codexAccount?.state === "connected" || state.connections?.accounts.some((a) => a.id === state.connections?.activeAccountId && a.connected && a.planAuthorized) || state.connections?.apiConnected;
   const workspace = state.workspaces.find((item) => item.id === state.selectedWorkspaceId);
-  const resolution = resolveProviderPreference({
-    workspace,
-    global: state.defaultPreference,
-    availableProviderIds: availableProviderIds(state),
-    availableModelIds: state.models.map((model) => model.id)
-  });
-  const activeModel = resolution.available && resolution.modelAvailable
-    ? state.models.find((model) =>
-        model.providerId === resolution.preference.providerId &&
-        model.id === (resolution.preference.modelId ?? state.selectedModelId)
-      ) ?? state.models.find((model) =>
-        model.providerId === resolution.preference.providerId && model.isDefault
-      )
-    : undefined;
+  const resolution = resolveIntelligence(state, workspace);
+  const activeModel = resolution.model;
   const intelligenceLabel = activeModel
     ? `${activeModel.displayName} · ${resolution.source}`
     : resolution.source === "workspace" && workspace?.preference
       ? "Workspace intelligence unavailable"
-      : connected
-        ? "Choose an available model"
-        : "Connect ChatGPT to begin";
+      : "Configure intelligence";
 
   return (
     <ScrollSurface className="home-screen">
@@ -58,7 +40,7 @@ export function HomeScreen() {
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 event.currentTarget.form?.requestSubmit();
               }
@@ -69,7 +51,11 @@ export function HomeScreen() {
           />
           <div>
             <div className="home-context">
-              <span>{intelligenceLabel}</span>
+              {activeModel ? <span>{intelligenceLabel}</span> : (
+                  <Button type="button" className="text-button" onClick={() => state.setSection("models")}>
+                    {intelligenceLabel} <ArrowRight size={13} />
+                  </Button>
+                )}
               <SelectControl
                 variant="compact"
                 label="Workspace for new conversation"
@@ -92,16 +78,12 @@ export function HomeScreen() {
         <section className="home-panel">
           <header><h2>Recent</h2><Button type="button" onClick={() => state.setSection("conversations")}>View all</Button></header>
           {recent.length ? recent.map((conversation) => (
-            <Button className="home-row" type="button" key={conversation.id} onClick={() => state.selectConversation(conversation.id)}>
-              <MessageSquareText size={15} />
-              <span><strong>{conversation.title}</strong><small>{new Date(conversation.updatedAt).toLocaleDateString()}</small></span>
-              <ArrowRight size={14} />
-            </Button>
+            <ConversationRow key={conversation.id} conversation={conversation} />
           )) : <p className="section-empty">Your conversations will gather here.</p>}
         </section>
 
         <section className="home-panel">
-          <header><h2>Workspaces</h2><Button type="button" onClick={() => state.setSection("workspaces")}><Plus size={13} /> New</Button></header>
+          <header><h2>Workspaces</h2><Button type="button" onClick={() => state.createWorkspace("Untitled workspace")}><Plus size={13} /> New</Button></header>
           {state.workspaces.length ? state.workspaces.slice(0, 4).map((workspace) => (
             <Button className="home-row" type="button" key={workspace.id} onClick={() => { state.selectWorkspace(workspace.id); state.setSection("workspaces"); }}>
               <Shapes size={15} />
