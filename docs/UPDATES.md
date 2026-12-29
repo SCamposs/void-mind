@@ -6,7 +6,7 @@ Checks never download or install. The user chooses Update and restart; Later def
 
 Tauri updater and process plugins have explicit check/download-and-install/restart permissions. The HTTPS feed remains `updater/latest.json` on `main`, including all four platform/format routes. The updater key is independent of VOID. Keep the unchanged private key outside checkouts with an access-controlled backup, and only in the `TAURI_SIGNING_PRIVATE_KEY` secret of the protected `release-signing` environment. Do not retain a repository-scoped duplicate or publish backup paths. The environment restricts deployment to `main` and version tags with owner approval; only the signing step receives the key.
 
-Release builds validate and package Windows/Linux without credentials. A fresh signer installs independently locked tools without lifecycle scripts or build caches, signs all three packages and verifies the unchanged public key, signatures, checksums and routes. A separate key-free job publishes curated `docs/releases/<tag>.md` notes and immutable assets, then opens a single-file PR for the feed. Review and merge it after `Security checks` passes; approve bot-created CI runs if requested. Publishing alone does not deliver updates until that PR is merged. Feed rollbacks and replacement of published assets are rejected.
+Release builds validate and package Windows/Linux without credentials. A fresh signer installs independently locked tools without lifecycle scripts or build caches, signs all three packages and verifies the unchanged public key, signatures, checksums and routes. A separate key-free job publishes curated `docs/releases/<tag>.md` notes and immutable assets, then opens a PR for the feed and README downloads. Review and merge it after `Security checks` passes; approve bot-created CI runs if requested. Publishing alone does not deliver updates until that PR is merged. Feed rollbacks and replacement of published assets are rejected.
 
 Manual release dispatch runs from `main` against an existing annotated tag already on `main`. `verify_only` defaults to true, allowing build/signature verification without publishing or modifying the feed. Tags and historical assets must not be moved or replaced. Keep workspace package/lock versions aligned. Native versions retain the numeric prerelease mapping (`0.2.0-alpha.2` maps to `0.2.0-2`); the manifest uses that native version.
 
@@ -27,3 +27,12 @@ Anonymous publication verification initially found that `SCamposs/void-mind` was
 Real Windows/Linux installation, upgrade, restart and operating-system prompts remain [manual validation #6](https://github.com/SCamposs/void-mind/issues/6). Publication does not close that issue or the existing provider acceptance follow-ups.
 
 Windows NSIS explicitly uses `currentUser`; updater `installMode` is `quiet`. This avoids the user-scope selection page and suits the existing per-user installation default. It does not bypass operating-system security prompts or provide Authenticode signing. The custom app dialog reports download progress; Windows installation may close the app until restart. Real installation/progress/restart remains [manual validation #6](https://github.com/SCamposs/void-mind/issues/6), not a result inferred from mocks.
+
+## Download links
+
+The release PR refreshes the marked section of `README.md` from
+`.github/scripts/downloads.md`. Edit the template for permanent copy changes.
+Links use the public release tag, including prereleases. Linux commands pin the
+SHA-256 of each verified package. Review these changes together with the feed
+before merging. The publisher rejects missing or duplicate section markers
+and unrelated changes on the release branch.

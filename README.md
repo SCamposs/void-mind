@@ -2,11 +2,82 @@
 
 A standalone intelligence environment for focused conversations and contextual work.
 
+<!-- downloads:start -->
+## Download and install
+
+**[VOID Mind v0.2.0-alpha.2](https://github.com/SCamposs/void-mind/releases/tag/v0.2.0-alpha.2)** · x86-64 (Intel or AMD) · [All releases](https://github.com/SCamposs/void-mind/releases)
+
+| System | Download | SHA-256 |
+| --- | --- | --- |
+| Windows | [Setup (.exe)](https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Windows-x64-setup.exe) | [Checksum](https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Windows-x64-setup.exe.sha256) |
+| Ubuntu, Debian, Linux Mint | [Linux installer (.deb)](https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Linux-x64.deb) | [Checksum](https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Linux-x64.deb.sha256) |
+| Other Linux distributions | [Portable AppImage](https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Linux-x64.AppImage) | [Checksum](https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Linux-x64.AppImage.sha256) |
+
+**Windows** — Verify the checksum and run the installer. Windows may show a SmartScreen warning because the installer is unsigned.
+
+**Linux** — Copy one block below into a terminal. It downloads the package with `curl` and checks its SHA-256 before installation. No separate download is needed.
+
+<details>
+<summary>Already downloaded the Linux package?</summary>
+
+Save the matching checksum from the table in the same folder. Open a terminal there and run the command for your package.
+
+**Debian package**
+
+```bash
+sha256sum --check VOID-Mind-Linux-x64.deb.sha256 && sudo apt install ./VOID-Mind-Linux-x64.deb
+```
+
+**AppImage**
+
+```bash
+sha256sum --check VOID-Mind-Linux-x64.AppImage.sha256 && chmod u+x VOID-Mind-Linux-x64.AppImage && ./VOID-Mind-Linux-x64.AppImage
+```
+
+</details>
+
+### Ubuntu, Debian and Linux Mint
+
+Only the final installation step requires administrator access.
+
+```sh
+(
+  set -e
+  file=$(mktemp /tmp/VOID-Mind.XXXXXXXX.deb)
+  trap 'unlink "$file"' EXIT
+  curl -fL 'https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Linux-x64.deb' -o "$file"
+  echo "e5e02e842af8dbf20b8d019625d44bd5e04e12e96b1f01e30d52e1413798ea01  $file" | sha256sum --check -
+  sudo apt install "$file"
+)
+```
+
+### Portable AppImage
+
+This saves or replaces `~/Applications/VOID-Mind-Linux-x64.AppImage` for your user. No sudo required.
+
+```sh
+(
+  set -e
+  mkdir -p "$HOME/Applications"
+  cd "$HOME/Applications"
+  file=$(mktemp ./VOID-Mind-Linux-x64.AppImage.XXXXXXXX)
+  trap 'unlink "$file"' EXIT
+  curl -fL 'https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.2/VOID-Mind-Linux-x64.AppImage' -o "$file"
+  echo "c5b96e9569c74188473202c426b1ce99ea0edeb57f95c1bfbf323d4ff03f0c2c  $file" | sha256sum --check -
+  chmod u+x "$file"
+  mv -T "$file" VOID-Mind-Linux-x64.AppImage
+  trap - EXIT
+)
+```
+
+Launch it with `~/Applications/VOID-Mind-Linux-x64.AppImage`. Desktop menu integration depends on your distribution.
+<!-- downloads:end -->
+
 VOID Mind is a standalone desktop product for conversation, reasoning, writing, study, and exploration. Its primary connection is official Sign in with ChatGPT, using the user's plan without requiring Codex installation. An optional OpenAI API key, legacy Codex app-server compatibility and a loopback-only llama.cpp provider are also available. This repository preserves the Python model laboratory used for datasets, evaluation, manifests, and reproducible training preparation.
 
 ## Current state
 
-[Download v0.2.0-alpha.2 for Windows or Linux](https://github.com/SCamposs/void-mind/releases/tag/v0.2.0-alpha.2). This is a prerelease with explicitly tracked manual-validation follow-ups; see the release notes and [alpha.1 phase report](docs/ALPHA_1_REPORT.md).
+See the [alpha.1 phase report](docs/ALPHA_1_REPORT.md) for outstanding manual validation.
 
 Mind checks its own signed GitHub update feed at startup and every hour. Settings
 can switch to manual checks. Downloads and installation require explicit approval
