@@ -4,15 +4,15 @@
 
 Checks never download or install. The user chooses Update and restart; Later defers the version for the current session. Unknown download length is indeterminate and displays downloaded MB, rather than an invented percentage. Errors remain retryable. A failed relaunch retries restart without reinstalling.
 
-Tauri updater and process plugins have explicit check/download-and-install/restart permissions. The HTTPS feed remains `updater/latest.json` on `main`, including all four platform/format routes. The updater key is independent of VOID. Keep the unchanged private key outside checkouts with an access-controlled backup, and only in the `TAURI_SIGNING_PRIVATE_KEY` secret of the protected `release-signing` environment. Do not retain a repository-scoped duplicate or publish backup paths. The environment restricts deployment to `main` and version tags with owner approval; only the signing step receives the key.
+Tauri updater and process plugins have explicit check/download-and-install/restart permissions. The HTTPS feed remains `updater/latest.json` on `main`, including all five platform/format routes. The updater key is independent of VOID. Keep the unchanged private key outside checkouts with an access-controlled backup, and only in the `TAURI_SIGNING_PRIVATE_KEY` secret of the protected `release-signing` environment. Do not retain a repository-scoped duplicate or publish backup paths. The environment restricts deployment to `main` and version tags with owner approval; only the signing step receives the key.
 
-Release builds validate and package Windows/Linux without credentials. A fresh signer installs independently locked tools without lifecycle scripts or build caches, signs all three packages and verifies the unchanged public key, signatures, checksums and routes. A separate key-free job publishes curated `docs/releases/<tag>.md` notes and immutable assets, then opens a single-file PR for the feed. Review and merge it after `Security checks` passes; approve bot-created CI runs if requested. Publishing alone does not deliver updates until that PR is merged. Feed rollbacks and replacement of published assets are rejected.
+Release builds validate and package Windows/Linux without credentials. A fresh signer installs independently locked tools without lifecycle scripts or build caches, signs all four packages and verifies the unchanged public key, signatures, checksums and routes. A separate key-free job publishes curated `docs/releases/<tag>.md` notes and immutable assets, then opens a single-file PR for the feed. Review and merge it after `Security checks` passes; approve bot-created CI runs if requested. Publishing alone does not deliver updates until that PR is merged. Feed rollbacks and replacement of published assets are rejected.
 
 Manual release dispatch runs from `main` against an existing annotated tag already on `main`. `verify_only` defaults to true, allowing build/signature verification without publishing or modifying the feed. Tags and historical assets must not be moved or replaced. Keep workspace package/lock versions aligned. Native versions retain the numeric prerelease mapping (`0.2.0-alpha.2` maps to `0.2.0-2`); the manifest uses that native version.
 
 Validation jobs never receive the signing key. Workflow artifacts expire after seven days and must contain synthetic QA data, never account profiles, credentials or production conversations. Secret scanning and push protection supplement the history scan; they do not replace review. Future commits use the GitHub noreply address; existing history is preserved.
 
-Explicit `linux-x86_64-deb` and `linux-x86_64-appimage` entries route updates to the installed package format. A generic AppImage entry remains for compatibility. DEB assets are signed with the same updater key and installation may request system package-manager authorization.
+Explicit `linux-x86_64-rpm`, `linux-x86_64-deb` and `linux-x86_64-appimage` entries route updates to the installed package format. A generic AppImage entry remains for compatibility. RPM and DEB assets are signed with the same updater key and installation may request system package-manager authorization.
 
 ## Alpha.2 evidence
 
@@ -27,6 +27,23 @@ Anonymous publication verification initially found that `SCamposs/void-mind` was
 Real Windows/Linux installation, upgrade, restart and operating-system prompts remain [manual validation #6](https://github.com/SCamposs/void-mind/issues/6). Publication does not close that issue or the existing provider acceptance follow-ups.
 
 Windows NSIS explicitly uses `currentUser`; updater `installMode` is `quiet`. This avoids the user-scope selection page and suits the existing per-user installation default. It does not bypass operating-system security prompts or provide Authenticode signing. The custom app dialog reports download progress; Windows installation may close the app until restart. Real installation/progress/restart remains [manual validation #6](https://github.com/SCamposs/void-mind/issues/6), not a result inferred from mocks.
+
+## Fedora and Nobara RPM
+
+The Linux job reuses the release binary and bundles it with the CLI pinned in
+`.github/rpm`. This handles prerelease ordering (for example, `1.0.0~alpha`
+precedes `1.0.0`) without changing the app version or the other bundlers.
+The protected signer produces `VOID-Mind-Linux-x64.rpm.sig` for Tauri and
+a SHA-256 receipt. DNF installs a local file. There is no embedded OpenPGP
+signature or configured package repository.
+
+To reproduce on Linux with Node, Rust, the desktop dependencies and `rpm`
+installed, run from the repository root after `npm ci` in `.`.
+
+```sh
+(cd apps/desktop && npm run tauri -- build --no-bundle)
+bash .github/scripts/package-rpm.sh unsigned
+```
 
 ## Linux AppImage compatibility
 
