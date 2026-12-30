@@ -27,3 +27,31 @@ Anonymous publication verification initially found that `SCamposs/void-mind` was
 Real Windows/Linux installation, upgrade, restart and operating-system prompts remain [manual validation #6](https://github.com/SCamposs/void-mind/issues/6). Publication does not close that issue or the existing provider acceptance follow-ups.
 
 Windows NSIS explicitly uses `currentUser`; updater `installMode` is `quiet`. This avoids the user-scope selection page and suits the existing per-user installation default. It does not bypass operating-system security prompts or provide Authenticode signing. The custom app dialog reports download progress; Windows installation may close the app until restart. Real installation/progress/restart remains [manual validation #6](https://github.com/SCamposs/void-mind/issues/6), not a result inferred from mocks.
+
+## Linux AppImage compatibility
+
+On Nobara with Mesa 26.2.6 and Wayland 1.26, the bundled Wayland client
+prevented the host EGL driver from loading. The original v0.2.0-alpha.2 image showed
+a black window and logged `EGL_BAD_PARAMETER`. The same application rendered
+in a virtual KWin session with XWayland and in Xvfb after repacking.
+
+The Linux job finalizes the **unsigned** Type 2 AppImage before staging it
+for signing. The script extracts the image, removes private copies of the
+Wayland client, cursor, EGL bridge and server libraries, and keeps the original
+runtime. It opens the rebuilt image again and compares the launcher and
+application bytes before replacing the input atomically. A new bundled
+Wayland implementation, EGL, GLX, GLdispatch or GBM library requires review.
+
+For a local packaging check, install `squashfs-tools` and run from the repository
+root on a disposable unsigned build with updater artifacts disabled. The
+script executes the AppImage runtime, so use a trusted local build only.
+
+```sh
+python3 .github/scripts/test_appimage.py
+python3 .github/scripts/finalize-appimage.py apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage void-mind-desktop
+```
+
+Check the rendered window on a recent Mesa host without library overrides.
+A successful process exit alone can hide a failed WebKit subprocess.
+Never repack an already published asset for distribution. Deliver the change
+with a new version, signatures and SHA-256 checksums.

@@ -10,6 +10,25 @@ const G = require("./check-security.cjs");
 const root = path.resolve(__dirname, "../..");
 const release = fs.readFileSync(path.join(root, ".github/workflows/release.yml"), "utf8");
 test("repository workflow policy and existing public updater identity", () => G.checkRepository(root));
+test("Linux finalizes the selected AppImage before staging it for the signer", () => {
+  const steps = G.parse(release).jobs.linux.steps;
+  const tools = steps.find(step => step.with?.path === "packaging-tools");
+  assert.equal(tools.with.ref, "$" + "{{ github.workflow_sha }}");
+  const commands = steps.map(step => step.run || "").join("\n");
+  assert.match(commands, /apt-get install .*squashfs-tools/);
+  const finalize = commands.indexOf('python3 packaging-tools/.github/scripts/finalize-appimage.py "${images[0]}" void-mind-desktop');
+  const stage = commands.indexOf('cp "${images[0]}" unsigned/' + L.policy.prefix + '-Linux-x64.AppImage');
+  const build = commands.indexOf("build --bundles deb,appimage");
+  assert.ok(build >= 0 && finalize > build && stage > finalize);
+});
+
+test("manual Linux validation exercises the finalized AppImage", () => {
+  const workflow = G.parse(fs.readFileSync(path.join(root, ".github/workflows/validate.yml"), "utf8"));
+  const commands = workflow.jobs.desktop.steps.map(step => step.run || "").join("\n");
+  const finalize = commands.indexOf('python3 .github/scripts/finalize-appimage.py "$appimage" void-mind-desktop');
+  assert.ok(finalize >= 0 && commands.indexOf("--appimage-extract") > finalize);
+});
+
 test("rejects broad key scope, unpinned actions and malicious signer commands", () => {
   for (const bad of [
     release.replace("    environment: release-signing", "    environment: release-signing\n    env:\n      LEAK: $" + "{{ secrets.TAURI_SIGNING_PRIVATE_KEY }}"),
