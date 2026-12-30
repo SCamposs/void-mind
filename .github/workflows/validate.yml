@@ -44,6 +44,7 @@ jobs:
             libdbus-1-dev \
             librsvg2-dev \
             libwebkit2gtk-4.1-dev \
+            squashfs-tools \
             patchelf \
             scrot \
             webkit2gtk-driver \
@@ -113,7 +114,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.package && runner.os == 'Linux'
         run: |
           deb="$(find apps/desktop/src-tauri/target/release/bundle/deb -maxdepth 1 -type f -name '*.deb' -print -quit)"
-          appimage="$(find apps/desktop/src-tauri/target/release/bundle/appimage -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          shopt -s nullglob
+          images=(apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage)
+          test "${#images[@]}" -eq 1
+          appimage="${images[0]}"
+          python3 .github/scripts/finalize-appimage.py "$appimage" void-mind-desktop
           test -n "$deb"
           test -n "$appimage"
           expected_version="$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"

@@ -6,7 +6,7 @@ VOID Mind is a standalone desktop product for conversation, reasoning, writing, 
 
 ## Current state
 
-[Download v0.2.0-alpha.2 for Windows or Linux](https://github.com/SCamposs/void-mind/releases/tag/v0.2.0-alpha.2). This is a prerelease with explicitly tracked manual-validation follow-ups; see the release notes and [alpha.1 phase report](docs/ALPHA_1_REPORT.md).
+[Download VOID Mind for Windows or Linux](https://github.com/SCamposs/void-mind/releases). This is a prerelease with explicitly tracked manual-validation follow-ups; see the release notes and [alpha.1 phase report](docs/ALPHA_1_REPORT.md).
 
 Mind checks its own signed GitHub update feed at startup and every hour. Settings
 can switch to manual checks. Downloads and installation require explicit approval
