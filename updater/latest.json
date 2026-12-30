@@ -1,23 +1,27 @@
 {
-  "version": "0.2.0-3",
-  "notes": "See the GitHub release notes for v0.2.0-alpha.3.",
-  "pub_date": "2026-12-30T02:48:39.050Z",
+  "version": "0.2.0-4",
+  "notes": "See the GitHub release notes for v0.2.0-alpha.4.",
+  "pub_date": "2026-12-30T04:07:12.469Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd2NxWjRlTEFhMmhScjQzcWo4T25sUjJEMEo4aGdtdkdhdm1peUpmN0trYXBhamhOekxjTFh0SjI0azNwZkQ4V0xva2VFRy9hbXVwYlE2blZ3ckVsUEF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTk4OTE3CWZpbGU6Vk9JRC1NaW5kLVdpbmRvd3MteDY0LXNldHVwLmV4ZQpUUkNBV1k0ZUFraTZKYWVtZnNnQlJqWm43a24xTmx0eE1YZTNzNm5xQ2ZEYzZYVDd0R2FydzExVXM2WW9wZnhiQkVhTTk0TjVHYk4xL0dUdVJHNWFEQT09Cg==",
-      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.3/VOID-Mind-Windows-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd1psMlYwdzI1UzhpcE8zUjRvaG5HWlRJdmYxTlRYWG5sSjQ5TU1JV1p0K2VWSjZUTzN6bVA1QkJYU1hyeHVLV2c1UTc0cG5iaVp3ZkZOaWZvR3N0WmdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjAzNjMxCWZpbGU6Vk9JRC1NaW5kLVdpbmRvd3MteDY0LXNldHVwLmV4ZQpEamFuNGdWNTFVUnQvVlNBR25LdHZQRk9pWTBhRmUrQjZpYWtZK0sxSnViY0ZYanN1ZVhjalBwS1I0UEUwbnpPZnJ2Q2dLakNqMnNiZHhZd0ttRUJEZz09Cg==",
+      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.4/VOID-Mind-Windows-x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd2ErSHNZM3lXRk9sMG5LNmFpVnZvZ1RDTzdFb1ViUVNBQkNvTjY0WmFXSlU1ZFgxWHd0aTVRb2x4MmdTUEs0aXZ5Y2FJazVsVkhNcDNkUTVuRW9WbkE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTk4OTE4CWZpbGU6Vk9JRC1NaW5kLUxpbnV4LXg2NC5BcHBJbWFnZQpTL1I1RnRFWEVZVWNzOEl1aWJUTXRuR0FkVDcrWTQycjRMcnB4SjlxTWR0d0RIUGc5WnlncVpBbmVYeEg4Z2tnbzJuZndOSTZlMkpkbmtMWE9Kb2lEZz09Cg==",
-      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.3/VOID-Mind-Linux-x64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd2Z1OXhRbzVzWmVrczcvR0ozUEJod01uTUJ5cTNkWFFoOEtHUjZ5VFFlZjhLcW9hSE4vVWRKeStvek5aKzJDVjlRZFVpUXVVbXBtRmRjR3RWak9CSXd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjAzNjMxCWZpbGU6Vk9JRC1NaW5kLUxpbnV4LXg2NC5BcHBJbWFnZQpiK0lUTzYzOHVzQ0pwY2ZiRUJCcFgvQVNQb3kyQXo4YW1ZU1F5ZWZrdXRSVWNhV0lYcWZkdHZPZkkrRnRRYjVUTzBwL2NlTUN6R1hydFIvQWtPZVBBdz09Cg==",
+      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.4/VOID-Mind-Linux-x64.AppImage"
     },
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd2ErSHNZM3lXRk9sMG5LNmFpVnZvZ1RDTzdFb1ViUVNBQkNvTjY0WmFXSlU1ZFgxWHd0aTVRb2x4MmdTUEs0aXZ5Y2FJazVsVkhNcDNkUTVuRW9WbkE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTk4OTE4CWZpbGU6Vk9JRC1NaW5kLUxpbnV4LXg2NC5BcHBJbWFnZQpTL1I1RnRFWEVZVWNzOEl1aWJUTXRuR0FkVDcrWTQycjRMcnB4SjlxTWR0d0RIUGc5WnlncVpBbmVYeEg4Z2tnbzJuZndOSTZlMkpkbmtMWE9Kb2lEZz09Cg==",
-      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.3/VOID-Mind-Linux-x64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd2Z1OXhRbzVzWmVrczcvR0ozUEJod01uTUJ5cTNkWFFoOEtHUjZ5VFFlZjhLcW9hSE4vVWRKeStvek5aKzJDVjlRZFVpUXVVbXBtRmRjR3RWak9CSXd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjAzNjMxCWZpbGU6Vk9JRC1NaW5kLUxpbnV4LXg2NC5BcHBJbWFnZQpiK0lUTzYzOHVzQ0pwY2ZiRUJCcFgvQVNQb3kyQXo4YW1ZU1F5ZWZrdXRSVWNhV0lYcWZkdHZPZkkrRnRRYjVUTzBwL2NlTUN6R1hydFIvQWtPZVBBdz09Cg==",
+      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.4/VOID-Mind-Linux-x64.AppImage"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd2VXMjNKRHBxdjdKNkwrK2Q4OFdGYmdhUU1qSy9ZNEtNR2NqaVRhdmI4bFFyMlY5UnN5cUhSSXBJNmp0dFJXOVd3VFA1OWo5Yktsc3czUURaUi80VEFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTk4OTE4CWZpbGU6Vk9JRC1NaW5kLUxpbnV4LXg2NC5kZWIKWHBmRVNiMnJpR1dwSFYxeThJc0dMNkJ4M2JhVVRkVnVCYlh3aWc4RWMvdGpaSGF3OXdqdXdZUUJZbDRSNWFVY0tjVEVERTRSQ2NxWFlqVkNzZjZNRGc9PQo=",
-      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.3/VOID-Mind-Linux-x64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd2VwVEZ6d0FQNVBBTGR3UUdYclNVMXlHQk1FVEVOam9hdURRamsyZ1RzdDdldkxxUjY0SmhEemlGdWg1Z1Zld2xBd2lOZVRLK09aeFZxSEtlY1VHSGc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjAzNjMxCWZpbGU6Vk9JRC1NaW5kLUxpbnV4LXg2NC5kZWIKbUdwOER6ekJYZXlUcEc2RnlDdVRzK0E0ZWNRNFRGa05LNHZiT2ZuNVgydTFYb0gzQ1JxVVhtQlhWbU50a3NqWjlubVZEMXYwZjd5U1RXY0lKZEVjQWc9PQo=",
+      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.4/VOID-Mind-Linux-x64.deb"
+    },
+    "linux-x86_64-rpm": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUkpGU1JMTXBQd1NBZnh1ZExrcVJjQXN4eU8xcjRWdlFXY25DT214UkEvNWYyUThGMVpwNk1PUE82ZCtvYlRKR2VZNFhDM3Jpam5kT1Yya3lmSURYb2JhSFdYYm14SUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjAzNjMyCWZpbGU6Vk9JRC1NaW5kLUxpbnV4LXg2NC5ycG0KTlpia3hVVkc1eWE0eVdldXRNYWU0ZE9jYzBNRUdNOVEzeTNrWCt3QUMzRTh1c3RWeDhyMkcyQVVYd0l2aWR0R0ttZ1F5SExZQXVRbkU4UzNOcDlCRHc9PQo=",
+      "url": "https://github.com/SCamposs/void-mind/releases/download/v0.2.0-alpha.4/VOID-Mind-Linux-x64.rpm"
     }
   }
 }
