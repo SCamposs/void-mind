@@ -51,3 +51,7 @@ apps/desktop/src-tauri/target/
 **/client_secret*.json
 **/.aws/credentials
 .github/signing/node_modules/
+.github/rpm/node_modules/
+
+# Local RPM validation output
+*.rpm

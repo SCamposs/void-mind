@@ -8,6 +8,19 @@ VOID Mind is a standalone desktop product for conversation, reasoning, writing, 
 
 [Download VOID Mind for Windows or Linux](https://github.com/SCamposs/void-mind/releases). This is a prerelease with explicitly tracked manual-validation follow-ups; see the release notes and [alpha.1 phase report](docs/ALPHA_1_REPORT.md).
 
+**Fedora and Nobara (x86_64)**
+
+Choose a [release](https://github.com/SCamposs/void-mind/releases) that lists
+`VOID-Mind-Linux-x64.rpm`. Download it and `VOID-Mind-Linux-x64.rpm.sha256`
+into the same folder. Open a terminal in that folder and run the following.
+
+```sh
+sha256sum --check VOID-Mind-Linux-x64.rpm.sha256 && sudo dnf install ./VOID-Mind-Linux-x64.rpm
+```
+
+Launch **VOID Mind** from the applications menu. For releases without an RPM, use
+the AppImage. The `.deb` download is for Debian and Ubuntu.
+
 Mind checks its own signed GitHub update feed at startup and every hour. Settings
 can switch to manual checks. Downloads and installation require explicit approval
 in a VOID dialog that explains restart and shows download progress. Windows uses

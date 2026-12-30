@@ -44,7 +44,7 @@ jobs:
             libdbus-1-dev \
             librsvg2-dev \
             libwebkit2gtk-4.1-dev \
-            squashfs-tools \
+            rpm squashfs-tools \
             patchelf \
             scrot \
             webkit2gtk-driver \
@@ -125,7 +125,8 @@ jobs:
           test "$(dpkg-deb --field "$deb" Version)" = "$expected_version"
           test "$(dpkg-deb --field "$deb" Architecture)" = "amd64"
           dpkg-deb --field "$deb" Package Version Architecture Depends
-          sha256sum "$deb" "$appimage"
+          bash .github/scripts/package-rpm.sh unsigned
+          sha256sum "$deb" "$appimage" unsigned/*.rpm
 
           deb_root="$RUNNER_TEMP/void-mind-deb"
           mkdir -p "$deb_root"
@@ -163,6 +164,7 @@ jobs:
           name: Desktop-packages-${{ runner.os }}
           path: |
             apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+            apps/desktop/src-tauri/target/release/bundle/rpm/*.rpm
             apps/desktop/src-tauri/target/release/bundle/deb/*.deb
             apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
           retention-days: 7
