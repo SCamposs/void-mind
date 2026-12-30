@@ -1,3 +1,4 @@
+import { HollowCompanion } from "../features/hollow/HollowCompanion";
 import { Dialog } from "@base-ui/react/dialog";
 import { Button } from "./Controls";
 import {
@@ -116,6 +117,7 @@ export function AppShell({ children }: PropsWithChildren) {
         {compact ? <Dialog.Portal><Dialog.Backdrop className="nav-scrim" /><Dialog.Popup render={navigationContent} finalFocus={menuButton} /></Dialog.Portal> : navigationContent}
         <main className="primary-surface">{children}</main>
       </div>
+      <HollowCompanion />
       <QuickSwitcher />
     </div></Dialog.Root>
   );
